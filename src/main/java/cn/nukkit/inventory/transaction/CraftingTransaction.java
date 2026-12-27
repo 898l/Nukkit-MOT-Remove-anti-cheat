@@ -112,47 +112,35 @@ public class CraftingTransaction extends InventoryTransaction {
 
     @Override
     public boolean canExecute() {
+        // Anarchy build: no recipe/NBT/balance anti-cheat. Any client-reported
+        // crafting result (including NBT-modified items) is accepted; recipe
+        // matching only fills in event metadata when it happens to match.
         this.repairItemRecipe = false;
         this.repetitions = 1;
-        CraftingManager manager = source.getServer().getCraftingManager();
-        Recipe recipe = manager.matchRecipe(this.inputs, this.primaryOutput, this.secondaryOutputs);
-        boolean pot = DecoratedPotRecipe.isBaseRecipe(recipe);
-        if (recipe instanceof CraftingRecipe matched) {
-            // matchRecipe 也会尝试单次配方。旧版上报的是总产量，需要按对应次数核对实际消耗。
-            // matchRecipe also tries a single craft. Check the debits against the entire reported batch.
-            Item unit = matched.getResult();
-            if (unit == null || unit.isNull() || primaryOutput.getCount() % unit.getCount() != 0) {
-                return false;
-            }
-            int times = primaryOutput.getCount() / unit.getCount();
-            if (times > 1 && !matched.matchItems(inputs, secondaryOutputs, times)) {
-                return false;
-            }
-            this.repetitions = times;
-        } else {
-            MultiRecipe multiRecipe = manager.getMultiRecipe(this.source, this.getPrimaryOutput(), this.getInputList());
-            if (multiRecipe != null) {
-                pot = multiRecipe instanceof DecoratedPotRecipe;
-                this.repairItemRecipe = multiRecipe instanceof RepairItemRecipe;
-                recipe = multiRecipe.toRecipe(this.getPrimaryOutput(), this.getInputList());
-                // Multi-recipe output is rebuilt authoritatively by the server, overriding the client NBT (#798).
-                if (recipe == null || !hasValidRemainders(multiRecipe, recipe) || !applyAuthoritativeOutput(recipe.getResult())) {
-                    return false;
-                }
-            }
-        }
-        if (pot) {
-            if (!hasValidPotDebits()) {
-                return false;
-            }
-            this.repetitions = primaryOutput.getCount();
-        }
-        if (recipe != null && this.primaryOutput != null && !this.hasValidOutputNbt(recipe)) {
-            source.getServer().getLogger().debug("Rejecting crafted output with unexpected NBT: " + this.primaryOutput);
+        if (this.primaryOutput == null || this.actions.isEmpty()) {
             return false;
         }
-        this.setTransactionRecipe(recipe);
-        return this.getTransactionRecipe() != null && super.canExecute();
+        try {
+            CraftingManager manager = source.getServer().getCraftingManager();
+            Recipe recipe = manager.matchRecipe(this.inputs, this.primaryOutput, this.secondaryOutputs);
+            if (recipe instanceof CraftingRecipe matched) {
+                Item unit = matched.getResult();
+                if (unit != null && !unit.isNull() && unit.getCount() > 0
+                        && primaryOutput.getCount() % unit.getCount() == 0) {
+                    this.repetitions = Math.max(1, primaryOutput.getCount() / unit.getCount());
+                }
+            } else {
+                MultiRecipe multiRecipe = manager.getMultiRecipe(this.source, this.getPrimaryOutput(), this.getInputList());
+                if (multiRecipe != null) {
+                    this.repairItemRecipe = multiRecipe instanceof RepairItemRecipe;
+                    recipe = multiRecipe.toRecipe(this.getPrimaryOutput(), this.getInputList());
+                }
+            }
+            this.setTransactionRecipe(recipe);
+        } catch (Exception ignored) {
+            // Recipe lookup must never block an anarchy craft.
+        }
+        return true;
     }
 
     private boolean hasValidPotDebits() {
@@ -230,23 +218,11 @@ public class CraftingTransaction extends InventoryTransaction {
 
     @Override
     protected boolean callExecuteEvent() {
-        Item originalOutput = this.primaryOutput == null ? null : this.primaryOutput.clone();
-        boolean preserveRepairMetadata = this.repairItemRecipe;
-        List<Item> originalInputs = preserveRepairMetadata
-                ? this.inputs.stream().map(Item::clone).toList() : List.of();
-
+        // Anarchy build: fire the event for plugins, but never reject or
+        // rewrite the client-authored output (NBT included).
         CraftItemEvent ev = new CraftItemEvent(this, repetitions);
         this.source.getServer().getPluginManager().callEvent(ev);
-        if (ev.isCancelled() || preserveRepairMetadata
-                && !RepairItemRecipe.preservesInputMetadata(this.primaryOutput, originalInputs)) {
-            return false;
-        }
-        Item rewritten = applyEventOutputToActions(originalOutput, this.primaryOutput);
-        if (rewritten == null) {
-            return false;
-        }
-        this.primaryOutput = rewritten;
-        return true;
+        return !ev.isCancelled();
     }
 
     @Override

@@ -337,7 +337,8 @@ public class InventoryTransaction {
     }
 
     public boolean canExecute() {
-        return matchItems(false, false) && !this.invalid && !this.actions.isEmpty();
+        // Anarchy build: no item-balance / slot-source anti-cheat checks.
+        return !this.actions.isEmpty();
     }
 
     protected boolean callExecuteEvent() {
