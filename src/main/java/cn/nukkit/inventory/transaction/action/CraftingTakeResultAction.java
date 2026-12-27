@@ -22,9 +22,8 @@ public class CraftingTakeResultAction extends InventoryAction {
     public void onAddToTransaction(InventoryTransaction transaction) {
         if (transaction instanceof CraftingTransaction) {
             ((CraftingTransaction) transaction).setPrimaryOutput(this.getSourceItem());
-        } else {
-            throw new RuntimeException(getClass().getName() + " can only be added to CraftingTransactions");
         }
+        // Anarchy build: silently ignore when added to a non-crafting transaction.
     }
 
     @Override

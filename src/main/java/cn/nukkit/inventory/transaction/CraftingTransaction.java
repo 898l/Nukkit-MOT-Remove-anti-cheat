@@ -63,9 +63,8 @@ public class CraftingTransaction extends InventoryTransaction {
                 }
             }
             inputs.add(item.clone());
-        } else {
-            throw new RuntimeException("Input list is full can't add " + item);
         }
+        // Anarchy build: extra inputs are ignored instead of throwing.
     }
 
     public List<Item> getInputList() {
@@ -75,9 +74,8 @@ public class CraftingTransaction extends InventoryTransaction {
     public void setExtraOutput(Item item) {
         if (secondaryOutputs.size() < gridSize * gridSize) {
             secondaryOutputs.add(item.clone());
-        } else {
-            throw new RuntimeException("Output list is full can't add " + item);
         }
+        // Anarchy build: extra outputs are ignored instead of throwing.
     }
 
     public Item getPrimaryOutput() {
@@ -86,12 +84,13 @@ public class CraftingTransaction extends InventoryTransaction {
 
     public void setPrimaryOutput(Item item) {
         if (item == null || item.isNull()) {
-            throw new IllegalArgumentException("Primary result item must not be null or air");
+            return; // Anarchy build: ignore empty result instead of throwing.
         }
         if (primaryOutput == null) {
             primaryOutput = item.clone();
         } else if (!primaryOutput.equals(item, true, false) || primaryOutput.getCount() != item.getCount()) {
-            throw new RuntimeException("Primary result item has already been set and does not match the current item (expected " + primaryOutput + ", got " + item + ')');
+            // Anarchy build: accept the latest result item (NBT-modified included).
+            primaryOutput = item.clone();
         } else {
             // Same item identity may still carry event-authored NBT.
             primaryOutput = item.clone();

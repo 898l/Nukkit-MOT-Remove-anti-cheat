@@ -22,20 +22,19 @@ public class CraftingTransferMaterialAction extends InventoryAction {
             } else if (this.targetItem.isNull()) {
                 ((CraftingTransaction) transaction).setExtraOutput(this.sourceItem);
             } else {
-                if (!this.sourceItem.equals(this.targetItem, true, true)
-                        || this.sourceItem.getCount() <= this.targetItem.getCount()) {
-                    throw new RuntimeException("Invalid " + getClass().getName() + ", expected a partial consume of the same item, got source: " + this.sourceItem + ", target: " + this.targetItem);
-                }
-                int consumed = this.sourceItem.getCount() - this.targetItem.getCount();
+                // Anarchy build: accept mismatched/NBT-modified items instead of
+                // throwing and crashing packet handling.
+                int consumed = this.sourceItem.getCount() > this.targetItem.getCount()
+                        ? this.sourceItem.getCount() - this.targetItem.getCount()
+                        : Math.max(1, this.sourceItem.getCount());
                 Item consumedItem = this.sourceItem.clone();
                 consumedItem.setCount(consumed);
                 this.sourceItem = Item.get(Item.AIR);
                 this.targetItem = consumedItem;
                 ((CraftingTransaction) transaction).setInput(consumedItem);
             }
-        } else {
-            throw new RuntimeException(getClass().getName() + " can only be added to CraftingTransactions");
         }
+        // Anarchy build: silently ignore when added to a non-crafting transaction.
     }
 
     @Override

@@ -50,13 +50,16 @@ class CraftingTransferMaterialActionTest {
     }
 
     @Test
-    void partialConsumptionRejectsDifferentTargetItem() {
+    void partialConsumptionAcceptsDifferentTargetItem() {
+        // Anarchy build: mismatched/NBT-modified items are accepted, not thrown.
         TestCraftingTransaction transaction = new TestCraftingTransaction();
         Item source = Item.get(BlockID.LOG, 0, 64);
         Item target = Item.get(Item.PAPER, 0, 63);
 
-        assertThrows(RuntimeException.class,
+        assertDoesNotThrow(
                 () -> new CraftingTransferMaterialAction(source, target, 0).onAddToTransaction(transaction));
+        assertEquals(1, transaction.getInputList().size());
+        assertEquals(1, transaction.getInputList().get(0).getCount());
     }
 
     private static final class TestCraftingTransaction extends CraftingTransaction {
