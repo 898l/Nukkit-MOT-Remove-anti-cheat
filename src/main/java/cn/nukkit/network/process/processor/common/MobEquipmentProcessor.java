@@ -38,16 +38,10 @@ public class MobEquipmentProcessor extends DataPacketProcessor<MobEquipmentPacke
             return;
         }
 
-        Item item = inv.getItem(pk.hotbarSlot);
-
-        if (!item.equals(pk.item, false, true)) {
-            Item fixItem = Item.get(item.getId(), item.getDamage(), item.getCount(), item.getCompoundTag());
-            if (fixItem.equals(pk.item, false, true)) {
-                inv.setItem(pk.hotbarSlot, fixItem);
-            } else {
-                player.getServer().getLogger().debug("Tried to equip " + pk.item + " but have " + fixItem + " in target slot");
-                inv.sendContents(player);
-            }
+        // Anarchy build: trust the client-reported held item (NBT/enchants
+        // included) instead of resyncing the inventory and reverting it.
+        if (pk.item != null && !pk.item.isNull()) {
+            inv.setItem(pk.hotbarSlot, pk.item.clone());
         }
 
         if (inv instanceof PlayerInventory playerInventory) {
