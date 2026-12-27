@@ -36,16 +36,198 @@
 ## 怎么用
 
 1. 装 Java 21 或更高版本。
-2. 下载 Release 里的完整版 jar（或自己编译：`mvn package -DskipTests`），
-   把 `anarchy/` 里的 `server.properties.example`、`nukkit-mot.yml.example`
-   改名为 `server.properties`、`nukkit-mot.yml` 与 jar 放同一文件夹。
-3. 防火墙/安全组放行 **19132 UDP 和 TCP**（新版客户端走 NetherNet，需要 TCP）。
-4. 运行 `anarchy/start.sh`（Linux）或 `anarchy/start.bat`（Windows），
-   停服用控制台 `stop`。细节和风险说明见 [anarchy/README.md](anarchy/README.md)。
+2. 从 [Releases](https://github.com/898l/Nukkit-MOT-Remove-anti-cheat/releases) 下载完整版 jar
+   （或自己编译：`mvn package -DskipTests`）。
+3. 把下面两份配置分别存为 `server.properties`、`nukkit-mot.yml`，与 jar 放同一文件夹。
+4. 防火墙/安全组放行 **19132 UDP 和 TCP**（新版客户端走 NetherNet，需要 TCP）。
+5. 启动：`java -Xms2G -Xmx4G -jar Nukkit-MOT-SNAPSHOT.jar`（内存按机器调），
+   停服用控制台 `stop`，不要直接杀进程。
 
-注意：示例配置 `xbox-auth=off` 是为了老版本/网易/离线客户端都能进，
-代价是任何人可用任意名字进服（包括冒充服主）。不要给任何人 OP，
-管理只用控制台；介意的话改回 `xbox-auth=on`。
+注意：配置里 `xbox-auth=off` 是为了老版本/网易/离线客户端都能进，
+代价是任何人可用任意名字进服（包括冒充服主）。不要给任何人 OP，包括你自己的游戏账号，
+管理只用控制台；已开同名保号，在线时别人顶不掉你，但你下线后别人仍可用你的名字进。
+介意的话改回 `xbox-auth=on`（离线/部分老客户端进不来），或装登录插件。
+
+首次启动会联网下载原版调色板数据，服务器要能连外网。定期备份整个服务端文件夹
+（至少 `worlds/` 和 `players/`），无政府服被炸是玩法，存档损坏不是。
+
+### server.properties
+
+```properties
+# Nukkit-MOT 无政府服配置
+# 基岩版全版本 / 无白名单 / 配置层反作弊全部关闭
+# 使用前先看同目录 README.md，尤其是 xbox-auth 一项
+
+motd=Anarchy Server
+sub-motd=No Rules - All Bedrock Versions
+server-port=19132
+server-ip=0.0.0.0
+# NetherNet 媒体与 RakNet 共用 19132/UDP；信令走 19132/TCP，两个都要放行
+server-udp-ports=19132
+view-distance=8
+max-players=50
+language=chs
+force-language=off
+shutdown-message=Server closed
+
+# 生存、困难、PVP 开；不强制玩家每次进服重置模式
+gamemode=0
+force-gamemode=off
+difficulty=3
+hardcore=off
+pvp=on
+
+level-name=world
+level-seed=
+level-type=default
+generator-settings=
+
+# 无政府核心项：出生点不保护、无白名单
+spawn-protection=0
+white-list=off
+
+# 关 Xbox 验证：老版本 / 网易 / 离线客户端都能进
+# 代价：任何人可用任意名字进服，所以千万不要给任何人 OP（见 README）
+xbox-auth=off
+# 同名重复登录时保住已在线的玩家，防止被同名顶号抢装备
+keep-existing-session-on-duplicate-login=on
+
+encryption=on
+force-resources=off
+force-resources-allow-client-packs=on
+spawn-animals=on
+spawn-mobs=on
+
+# 反作弊关闭项
+allow-flight=on
+server-authoritative-movement=client-auth
+server-authoritative-block-breaking=off
+server-authoritative-inventory=off
+
+auto-save=on
+enable-rcon=off
+rcon.port=25575
+enable-query=on
+```
+
+### nukkit-mot.yml
+
+```yaml
+# Nukkit-MOT 无政府服高级配置
+# 全版本兼容 + 网易客户端 + 配置层反作弊全部关闭
+# 保留的只有防崩服项（看门狗、数据包限流、视距/模拟距离），原因见 README.md
+
+performance-settings:
+  async-workers: auto
+  virtual-threads: true
+  auto-tick-rate: true
+  auto-tick-rate-limit: 20
+  base-tick-rate: 1
+  always-tick-players: false
+  thread-watchdog: true
+  thread-watchdog-tick: 60000
+  ticks-per-autosave: 6000
+  leveldb-cache-mb: 128
+  enable-spark: false
+
+network-settings:
+  nethernet:
+    # 必须开：1.26.60+ 客户端已移除 RakNet，只能走 NetherNet
+    enabled: true
+    ice-servers: []
+    identity-file: keys/nethernet-identity.pem
+    identity-domain: ''
+  # 防崩服，不是反作弊：单 IP 数据包洪泛限流。关掉一个人就能刷包把全服打死
+  rak-packet-limit: 2000
+  timeout-milliseconds: 25000
+  query-plugins: false
+  enable-proxy-protocol: false
+
+chunk-settings:
+  sending-per-tick: 6
+  ticking-per-tick: 40
+  ticking-radius: 3
+  generation-queue-size: 12
+  generation-population-queue-size: 12
+  light-updates: true
+  clear-chunk-tick-list: true
+  spawn-threshold: 56
+  cache-chunks: false
+  async-chunks: true
+  client-cache: false
+  sub-chunk-requests: true
+
+entity-settings:
+  spawn-eggs: true
+  mob-ai: true
+  auto-spawn-task: true
+  despawn-task: true
+  ticks-per-spawns: 200
+  activation-blocks: 80
+
+world-settings:
+  nether: true
+  end: true
+  vanilla-portals: true
+  portal-ticks: 80
+  # 反矿透：空列表 = 所有世界都不开
+  anti-xray-worlds: []
+  do-not-tick-worlds: []
+  entity-spawning-disabled-worlds: []
+  load-all-worlds: true
+  auto-save-disabled-worlds: []
+  worlds: {}
+
+player-settings:
+  # 反作弊关闭：移动碰撞检测关（可穿墙/NoClip 不被拉回）
+  movement-collision-check: false
+  save-player-data: true
+  save-player-data-by-uuid: true
+  persona-skins: true
+  do-not-limit-skin-geometry: true
+  # 反作弊关闭：不限制右键交互数据包频率
+  do-not-limit-interactions: true
+  space-name-mode: ignore
+  # xbox-auth 关闭时防冒名夺权：游戏内不能 stop / op，只能用控制台
+  stop-in-game: false
+  op-in-game: false
+
+debug-settings:
+  debug-level: 1
+  deprecated-verbose: true
+  automatic-bug-report: false
+  update-notifications: true
+  bstats-metrics: false
+
+game-feature-settings:
+  achievements: true
+  announce-player-achievements: true
+  bed-spawnpoints: true
+  # 爆炸破坏方块：TNT / 苦力怕 / 末影水晶都能炸，关了就不叫无政府
+  explosion-break-blocks: true
+  piston-push-limit: 12
+  drop-spawners: true
+  anvils-enabled: true
+  # 全版本：最低协议 0 = 不限制，最高 -1 = 不限制
+  multiversion-min-protocol: 0
+  multiversion-max-protocol: -1
+  # 反作弊关闭：不强制安全附魔，超限附魔（32k 等）不被削
+  forced-safety-enchant: false
+  temp-ip-ban-failed-xbox-auth: false
+  strong-ip-bans: false
+  check-op-movement: false
+  vanilla-armor-reduction: true
+  vanilla-knockback-resistance: true
+
+netease-settings:
+  # 网易客户端可进，同时不排斥微软版
+  client-support: true
+  only-allow-netease-client: false
+
+custom-block-settings:
+  auto-download-vanilla-palette: true
+  use-hashed-block-network-ids: true
+```
 
 ---
 
