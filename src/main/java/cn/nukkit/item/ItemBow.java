@@ -68,6 +68,7 @@ public class ItemBow extends ItemTool {
 
     @Override
     public boolean onRelease(Player player, int ticksUsed) {
+        if (player.chunk == null) return true; // anarchy: unloaded chunk guard
         Item itemArrow = Item.get(Item.ARROW, 0, 1);
 
         Inventory inventory = player.getOffhandInventory();

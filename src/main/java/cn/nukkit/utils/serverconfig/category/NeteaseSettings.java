@@ -14,7 +14,7 @@ public class NeteaseSettings extends OkaeriConfig {
 
     @Comment("Enable NetEase client support")
     @CustomKey("client-support")
-    private boolean clientSupport = false;
+    private boolean clientSupport = true; // Anarchy build default
 
     @Comment("Only allow NetEase clients")
     @CustomKey("only-allow-netease-client")

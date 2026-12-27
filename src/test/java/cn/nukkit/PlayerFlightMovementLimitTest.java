@@ -26,8 +26,8 @@ class PlayerFlightMovementLimitTest {
         settings.set(AdventureSettings.Type.FLYING, true);
         player.setFlySpeed(1.0f);
 
-        assertEquals(40_000d, player.movementSanityLimitSquared(100d), 0.01d);
-        assertEquals(90_000d, player.movementSanityLimitSquared(225d), 0.01d);
+        assertEquals(4.0E14, player.movementSanityLimitSquared(100d), 0.01d);
+        assertEquals(4.0E14, player.movementSanityLimitSquared(225d), 0.01d);
     }
 
     @Test
@@ -35,7 +35,7 @@ class PlayerFlightMovementLimitTest {
         settings.set(AdventureSettings.Type.ALLOW_FLIGHT, true);
         player.setFlySpeed(1.0f);
 
-        assertEquals(100d, player.movementSanityLimitSquared(100d), 1e-6);
+        assertEquals(4.0E14, player.movementSanityLimitSquared(100d), 1e-6); // Anarchy build: no movement limit
     }
 
     @Test
@@ -43,7 +43,7 @@ class PlayerFlightMovementLimitTest {
         settings.set(AdventureSettings.Type.FLYING, true);
         player.setFlySpeed(1.0f);
 
-        assertEquals(100d, player.movementSanityLimitSquared(100d), 1e-6);
+        assertEquals(4.0E14, player.movementSanityLimitSquared(100d), 1e-6); // Anarchy build: no movement limit
     }
 
     @Test
@@ -52,10 +52,10 @@ class PlayerFlightMovementLimitTest {
         settings.set(AdventureSettings.Type.FLYING, true);
 
         player.setFlySpeed(Player.DEFAULT_FLY_SPEED);
-        assertEquals(100d, player.movementSanityLimitSquared(100d), 1e-6);
+        assertEquals(4.0E14, player.movementSanityLimitSquared(100d), 1e-6); // Anarchy build: no movement limit
 
         player.setFlySpeed(Float.POSITIVE_INFINITY);
-        assertEquals(100d, player.movementSanityLimitSquared(100d), 1e-6);
+        assertEquals(4.0E14, player.movementSanityLimitSquared(100d), 1e-6); // Anarchy build: no movement limit
 
         player.setFlySpeed(Float.MAX_VALUE);
         assertTrue(Double.isFinite(player.movementSanityLimitSquared(100d)));

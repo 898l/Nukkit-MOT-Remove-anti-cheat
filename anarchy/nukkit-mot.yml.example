@@ -1,0 +1,114 @@
+# Nukkit-MOT 无政府服高级配置
+# 全版本兼容 + 网易客户端 + 配置层反作弊全部关闭
+# 保留的只有防崩服项（看门狗、数据包限流、视距/模拟距离），原因见 README.md
+
+performance-settings:
+  async-workers: auto
+  virtual-threads: true
+  auto-tick-rate: true
+  auto-tick-rate-limit: 20
+  base-tick-rate: 1
+  always-tick-players: false
+  thread-watchdog: true
+  thread-watchdog-tick: 60000
+  ticks-per-autosave: 6000
+  leveldb-cache-mb: 128
+  enable-spark: false
+
+network-settings:
+  nethernet:
+    # 必须开：1.26.60+ 客户端已移除 RakNet，只能走 NetherNet
+    enabled: true
+    ice-servers: []
+    identity-file: keys/nethernet-identity.pem
+    identity-domain: ''
+  # 防崩服，不是反作弊：单 IP 数据包洪泛限流。关掉一个人就能刷包把全服打死
+  rak-packet-limit: 2000
+  timeout-milliseconds: 25000
+  query-plugins: false
+  enable-proxy-protocol: false
+
+chunk-settings:
+  sending-per-tick: 6
+  ticking-per-tick: 40
+  ticking-radius: 3
+  generation-queue-size: 12
+  generation-population-queue-size: 12
+  light-updates: true
+  clear-chunk-tick-list: true
+  spawn-threshold: 56
+  cache-chunks: false
+  async-chunks: true
+  client-cache: false
+  sub-chunk-requests: true
+
+entity-settings:
+  spawn-eggs: true
+  mob-ai: true
+  auto-spawn-task: true
+  despawn-task: true
+  ticks-per-spawns: 200
+  activation-blocks: 80
+
+world-settings:
+  nether: true
+  end: true
+  vanilla-portals: true
+  portal-ticks: 80
+  # 反矿透：空列表 = 所有世界都不开
+  anti-xray-worlds: []
+  do-not-tick-worlds: []
+  entity-spawning-disabled-worlds: []
+  load-all-worlds: true
+  auto-save-disabled-worlds: []
+  worlds: {}
+
+player-settings:
+  # 反作弊关闭：移动碰撞检测关（可穿墙/NoClip 不被拉回）
+  movement-collision-check: false
+  save-player-data: true
+  save-player-data-by-uuid: true
+  persona-skins: true
+  do-not-limit-skin-geometry: true
+  # 反作弊关闭：不限制右键交互数据包频率
+  do-not-limit-interactions: true
+  space-name-mode: ignore
+  # xbox-auth 关闭时防冒名夺权：游戏内不能 stop / op，只能用控制台
+  stop-in-game: false
+  op-in-game: false
+
+debug-settings:
+  debug-level: 1
+  deprecated-verbose: true
+  automatic-bug-report: false
+  update-notifications: true
+  bstats-metrics: false
+
+game-feature-settings:
+  achievements: true
+  announce-player-achievements: true
+  bed-spawnpoints: true
+  # 爆炸破坏方块：TNT / 苦力怕 / 末影水晶都能炸，关了就不叫无政府
+  explosion-break-blocks: true
+  piston-push-limit: 12
+  drop-spawners: true
+  anvils-enabled: true
+  # 全版本：最低协议 0 = 不限制，最高 -1 = 不限制
+  multiversion-min-protocol: 0
+  multiversion-max-protocol: -1
+  # 反作弊关闭：不强制安全附魔，超限附魔（32k 等）不被削
+  forced-safety-enchant: false
+  temp-ip-ban-failed-xbox-auth: false
+  strong-ip-bans: false
+  check-op-movement: false
+  vanilla-armor-reduction: true
+  vanilla-knockback-resistance: true
+
+netease-settings:
+  # 网易客户端可进，同时不排斥微软版
+  client-support: true
+  only-allow-netease-client: false
+
+custom-block-settings:
+  auto-download-vanilla-palette: true
+  use-hashed-block-network-ids: true

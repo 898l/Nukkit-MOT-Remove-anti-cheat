@@ -35,7 +35,7 @@ class ConfigCommentsTest {
         assertTrue(yaml.contains("启用子区块按需拉取"), "sub-chunk pull field should be localized");
         assertFalse(yaml.contains("requires client support"), "chunk cache English fallback should not leak through");
         assertTrue(yaml.contains("启用玩家移动碰撞校验"));
-        assertTrue(yaml.contains("movement-collision-check: true"), "collision gate defaults on in generated config");
+        assertTrue(yaml.contains("movement-collision-check: false"), "anarchy build: collision gate defaults off in generated config");
     }
 
     @Test

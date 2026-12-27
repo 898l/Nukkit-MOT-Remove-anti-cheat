@@ -14,7 +14,7 @@ public class PlayerSettings extends OkaeriConfig {
 
     @Comment("Enable player movement collision checks. Disable to restore legacy movement acceptance")
     @CustomKey("movement-collision-check")
-    private boolean movementCollisionCheck = true;
+    private boolean movementCollisionCheck = false; // Anarchy build default
 
     @Comment("Save player data to disk")
     @CustomKey("save-player-data")
@@ -38,7 +38,7 @@ public class PlayerSettings extends OkaeriConfig {
 
     @Comment("Don't limit interaction distance")
     @CustomKey("do-not-limit-interactions")
-    private boolean doNotLimitInteractions = false;
+    private boolean doNotLimitInteractions = true; // Anarchy build default
 
     @Comment("How to handle spaces in usernames (ignore, replace, deny)")
     @CustomKey("space-name-mode")

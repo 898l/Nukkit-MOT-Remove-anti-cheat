@@ -7162,7 +7162,7 @@ public class Level implements ChunkManager, Metadatable {
     }
 
     public boolean antiXrayEnabled() {
-        return this.antiXray;
+        return false; // Anarchy build: anti-xray permanently off
     }
 
     public boolean createPortal(Block target, boolean fireCharge) {

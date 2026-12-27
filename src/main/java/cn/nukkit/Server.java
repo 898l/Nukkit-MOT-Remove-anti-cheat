@@ -4204,8 +4204,8 @@ public class Server {
         this.pvpEnabled = this.getPropertyBoolean("pvp", true);
         this.spawnAnimals = this.getPropertyBoolean("spawn-animals", true);
         this.spawnMonsters = this.getPropertyBoolean("spawn-mobs", true);
-        this.flyChecks = this.getPropertyBoolean("allow-flight", false);
-        this.spawnRadius = this.getPropertyInt("spawn-protection", 10);
+        this.flyChecks = this.getPropertyBoolean("allow-flight", true); // Anarchy build default
+        this.spawnRadius = this.getPropertyInt("spawn-protection", 0); // Anarchy build default
         this.xboxAuth = this.getPropertyBoolean("xbox-auth", true);
         this.keepExistingSessionOnDuplicateLogin = this.getPropertyBoolean("keep-existing-session-on-duplicate-login", false);
         this.encryptionEnabled = this.getPropertyBoolean("encryption", true);
@@ -4217,13 +4217,13 @@ public class Server {
         this.forceResources = this.getPropertyBoolean("force-resources", false);
         this.forceResourcesAllowOwnPacks = this.getPropertyBoolean("force-resources-allow-client-packs", false);
         this.autoSaveTicks = this.serverConfig.performanceSettings().ticksPerAutosave();
-        switch (this.getPropertyString("server-authoritative-movement", "server-auth")) {
+        switch (this.getPropertyString("server-authoritative-movement", "client-auth")) { // Anarchy build default
             case "client-auth" -> this.serverAuthoritativeMovementMode = 0;
             case "server-auth-with-rewind" -> this.serverAuthoritativeMovementMode = 2;
             default -> this.serverAuthoritativeMovementMode = 1; // server-auth
         }
-        this.serverAuthoritativeBlockBreaking = this.getPropertyBoolean("server-authoritative-block-breaking", true);
-        this.serverAuthoritativeInventory = this.getPropertyBoolean("server-authoritative-inventory", true);
+        this.serverAuthoritativeBlockBreaking = this.getPropertyBoolean("server-authoritative-block-breaking", false); // Anarchy build default
+        this.serverAuthoritativeInventory = this.getPropertyBoolean("server-authoritative-inventory", false); // Anarchy build default
 
         // === Advanced MOT settings from nukkit-mot.yml ===
         ServerConfig config = this.serverConfig;

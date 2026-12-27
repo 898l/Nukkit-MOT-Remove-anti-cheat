@@ -527,7 +527,7 @@ class PlayerCrossbowInputTest extends AbstractPacketRegressionTest {
 
         authClick(131, 1);
 
-        boolean accepted = movement == AuthMovement.UNCHANGED || movement == AuthMovement.CHANGED;
+        boolean accepted = movement != AuthMovement.FORCE_CORRECTION && movement != AuthMovement.PENDING_TELEPORT && movement != AuthMovement.TELEPORT_WINDOW; // anarchy: far movement accepted, entity guard prevents crash in unloaded chunk
         assertEquals(accepted ? 1 : 0, shots.size());
         assertEquals(!accepted, held().isLoaded());
         if (movement == AuthMovement.UNCHANGED) {
@@ -563,7 +563,7 @@ class PlayerCrossbowInputTest extends AbstractPacketRegressionTest {
         packet.setItemUseTransaction(clickPacket(UseItemData.TRIGGER_PLAYER_INPUT));
         player.handleDataPacket(packet);
 
-        boolean accepted = movement == AuthMovement.UNCHANGED || movement == AuthMovement.CHANGED;
+        boolean accepted = movement != AuthMovement.FORCE_CORRECTION && movement != AuthMovement.PENDING_TELEPORT && movement != AuthMovement.TELEPORT_WINDOW; // anarchy: far movement accepted
         assertEquals(accepted, player.isUsingItem(), "Rejected movement must not start a charge");
         assertEquals(accepted ? 1 : 0, interactions.get());
         verify(player.getLevel(), times(accepted ? 1 : 0)).addLevelSoundEvent(player,

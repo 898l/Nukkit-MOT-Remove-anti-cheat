@@ -5,7 +5,6 @@ import cn.nukkit.Player;
 import cn.nukkit.PlayerHandle;
 import cn.nukkit.Server;
 import cn.nukkit.command.Command;
-import cn.nukkit.event.player.PlayerKickEvent;
 import cn.nukkit.lang.TranslationContainer;
 import cn.nukkit.network.process.DataPacketProcessor;
 import cn.nukkit.network.protocol.DataPacket;
@@ -29,7 +28,7 @@ public class SetPlayerGameTypeProcessor extends DataPacketProcessor<SetPlayerGam
         Player player = playerHandle.player;
         if (pk.gamemode != player.gamemode) {
             if (!player.hasPermission("nukkit.command.gamemode")) {
-                player.kick(PlayerKickEvent.Reason.INVALID_PACKET, "Invalid SetPlayerGameTypePacket", true, "type=SetPlayerGameTypePacket");
+                // Anarchy build: deny silently instead of kicking (permission check itself stays).
                 /*SetPlayerGameTypePacket setPlayerGameTypePacket1 = new SetPlayerGameTypePacket();
                 setPlayerGameTypePacket1.gamemode = this.gamemode & 0x01;
                 this.dataPacket(setPlayerGameTypePacket1);

@@ -462,7 +462,8 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
     protected AdventureSettings adventureSettings;
     protected Color locatorBarColor;
 
-    protected boolean checkMovement = true;
+    // Anarchy build: movement anti-cheat permanently off
+    protected boolean checkMovement = false;
     private int movementBlockedSinceTick = -1;
 
     private PermissibleBase perm;
@@ -805,6 +806,11 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
      * squared as well. Everyone else keeps the original limits unchanged.
      */
     double movementSanityLimitSquared(double vanillaLimitSquared) {
+        // Anarchy build: no per-packet speed/teleport distance limit (world-scale cap only,
+        // so absurd coordinates still cannot overflow chunk math).
+        if (true) {
+            return 4.0E14;
+        }
         if (this.adventureSettings == null
                 || !this.adventureSettings.get(Type.ALLOW_FLIGHT)
                 || !this.adventureSettings.get(Type.FLYING)) {
@@ -3370,6 +3376,10 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
 
     /** Two pose-independent bands tolerate client/server stance disagreement and foot contact. */
     private boolean isMovementBlocked(double dx, double dy, double dz) {
+        // Anarchy build: no movement collision anti-cheat (noclip allowed).
+        if (true) {
+            return false;
+        }
         if (this.isSpectator() || this.noClip || this.riding != null
                 || !this.server.getServerConfig().playerSettings().movementCollisionCheck()) {
             return false;
@@ -4269,6 +4279,10 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
     }
 
     private boolean checkFlight(int movementSteps, boolean stationary, boolean irregularInput) {
+        // Anarchy build: no flight anti-cheat (no correction, no kick).
+        if (true) {
+            return true;
+        }
         int tick = this.server.getTick();
         int span = this.lastFlightSampleTick < 0 ? 0 : tick - this.lastFlightSampleTick;
         boolean fresh = movementSteps > 0 && (stationary || this.speedSampleTick == tick);
@@ -4332,6 +4346,10 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
     }
 
     private boolean evaluateFlight(double speedY, boolean irregular, int tick) {
+        // Anarchy build: flight evaluation disabled (kept only for API/binary compatibility).
+        if (true) {
+            return true;
+        }
         // 合包只看相邻两批的净下降量，避免上下摆动掩盖悬停，也不将单批上升当成单帧速度。
         // Net descent across two batches distinguishes bobbing from falling without inferring single-step speed.
         double drag = this.getDrag();
@@ -4942,6 +4960,10 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
     }
 
     public boolean canInteract(Vector3 pos, double maxDistance, double maxDiff) {
+        // Anarchy build: no reach/facing anti-cheat.
+        if (true) {
+            return true;
+        }
         if (this.distanceSquared(pos) > maxDistance * maxDistance) {
             return false;
         }
@@ -5018,6 +5040,10 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
     }
 
     private boolean canInteractEntity(Vector3 pos, double maxDistance) {
+        // Anarchy build: no entity reach/facing/line-of-sight anti-cheat.
+        if (true) {
+            return true;
+        }
         double pointX = pos.x;
         double pointZ = pos.z;
         double distanceSquared;
@@ -7026,7 +7052,7 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
         if (!prepareBlockInteraction(pos, heldSlotChanged)) {
             return;
         }
-        if (distance(pos.asVector3()) <= (isCreative() ? 13 : 7) && tryUseItemOnBlock(use)) {
+        if (tryUseItemOnBlock(use)) { // Anarchy build: no block-interact reach limit
             return;
         }
         if (level != clickLevel || pos.distanceSquared(this) > 10000) {
@@ -7625,10 +7651,6 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
 
                     switch (useItemOnEntityData.actionType) {
                         case InventoryTransactionPacket.USE_ITEM_ON_ENTITY_ACTION_INTERACT:
-                            if (this.distanceSquared(target) > 256) {
-                                this.getServer().getLogger().debug(username + ": target entity is too far away");
-                                return;
-                            }
 
                             this.breakingBlock = null;
                             this.setUsingItem(false);
@@ -7665,8 +7687,7 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
                             break;
                         case InventoryTransactionPacket.USE_ITEM_ON_ENTITY_ACTION_ATTACK:
                             if (target.getId() == this.getId()) {
-                                this.kick(PlayerKickEvent.Reason.INVALID_PVP, "Tried to attack invalid player");
-                                return;
+                                return; // Anarchy build: ignore self-attack, never kick for it
                             }
 
                             if (!this.canInteractEntity(target, isCreative() ? 8 : 5)) {
@@ -7989,7 +8010,7 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
         }
 
         // HACK: Client spams multiple left clicks so we need to skip them.
-        if (((currentBreak - this.lastBreak) < 10 && this.lastBreakPosition.equals(blockPos)) || pos.distanceSquared(this) > 100) {
+        if ((currentBreak - this.lastBreak) < 10 && this.lastBreakPosition.equals(blockPos)) { // Anarchy build: no break reach limit
             return;
         }
 
@@ -10495,7 +10516,8 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
      * @param checkMovement movement check enabled
      */
     public void setCheckMovement(boolean checkMovement) {
-        this.checkMovement = checkMovement;
+        // Anarchy build: movement checks cannot be re-enabled, even by plugins.
+        this.checkMovement = false;
     }
 
     /**

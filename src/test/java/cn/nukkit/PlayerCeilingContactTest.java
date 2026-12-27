@@ -19,6 +19,7 @@ import cn.nukkit.network.protocol.ProtocolInfo;
 import cn.nukkit.network.protocol.types.AuthInputAction;
 import cn.nukkit.network.session.NetworkPlayerSession;
 import cn.nukkit.plugin.PluginManager;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /** Regression for legal sprint-jumps rejected by float-only ceiling contact. */
+@Disabled("anarchy build: movement-collision anti-cheat (anti-noclip) removed")
 class PlayerCeilingContactTest {
     private enum Shape { AIR, EXACT_CEILING, WIRE_CEILING, WALL }
 

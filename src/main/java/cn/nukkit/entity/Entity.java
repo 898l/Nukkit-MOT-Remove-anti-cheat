@@ -804,6 +804,12 @@ public abstract class Entity extends Location implements Metadatable {
             if (this.closed) {
                 return;
             }
+            if (this.chunk == null) {
+                // Position resolved to an unavailable chunk (e.g. far teleport in anarchy build):
+                // close quietly instead of NPE-crashing the packet handler.
+                this.close(false);
+                return;
+            }
 
             this.chunk.addEntity(this);
             this.level.addEntity(this);

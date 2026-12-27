@@ -69,7 +69,7 @@ public class GameFeatureSettings extends OkaeriConfig {
 
     @Comment("Force safety enchantment checks")
     @CustomKey("forced-safety-enchant")
-    private boolean forcedSafetyEnchant = true;
+    private boolean forcedSafetyEnchant = false; // Anarchy build default
 
     @Comment("Enable vibrant visuals feature")
     @CustomKey("enable-vibrant-visuals")

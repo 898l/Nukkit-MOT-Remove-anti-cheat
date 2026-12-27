@@ -82,7 +82,7 @@ public final class Bootstrap {
             launchNukkit(args);
             return;
         }
-        boolean verify = Boolean.parseBoolean(System.getProperty(VERIFY_PROPERTY, "true"));
+        boolean verify = Boolean.parseBoolean(System.getProperty(VERIFY_PROPERTY, "false")); // Anarchy build: no local lib integrity re-check by default
         if (dependenciesReady(verify)) {
             System.out.println(BootstrapLang.getLine(verify ? "lib.verified" : "lib.skippedVerify"));
             launchNukkit(args);

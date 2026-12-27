@@ -282,7 +282,7 @@ public class ConfigTest {
         Assertions.assertTrue(config.gameFeatureSettings().vanillaKnockbackResistance());
 
         // NetEase
-        Assertions.assertFalse(config.neteaseSettings().clientSupport());
+        Assertions.assertTrue(config.neteaseSettings().clientSupport()); // anarchy build: NetEase clients allowed by default
         Assertions.assertFalse(config.neteaseSettings().onlyAllowNeteaseClient());
     }
 

@@ -1,3 +1,54 @@
+# Nukkit-MOT 无政府版（修改版）
+
+> 这是 [MemoriesOfTime/Nukkit-MOT](https://github.com/MemoriesOfTime/Nukkit-MOT) 的修改版，
+> 不是原版，也不是官方发布。原项目是 Nukkit 的 fork，支持基岩版多版本（1.1–1.26.70）
+> 与网易客户端，许可证为 LGPL-3.0，本仓库沿用同一许可证。
+> 下面写清改了什么，其余功能、文档、插件生态请看原仓库和下方原版 README。
+
+## 改了什么：去掉全部反作弊（无政府服）
+
+配置层能关的已在示例配置里关好，代码里写死的也已改掉：
+
+- 移动检查写死关闭（插件也开不回来）；单包移动距离/速度上限去掉，
+  只留一个世界尺度的有限上限防坐标溢出。
+- 移动碰撞门（穿墙拉回/反穿墙）去掉；客户端发 NO_CLIP 不再踢、直接接受。
+- 飞行评估/纠正/踢出去掉，飞行能力请求不再拒绝。
+- 方块/实体交互的距离、朝向、视线检查去掉（隔空攻击、隔墙交互都不拦）；
+  方块点击/破坏的距离门去掉。
+- 自攻不再踢；无权限改游戏模式不再踢（只是不生效，权限本身还在）。
+- 反矿透写死关闭；强制安全附魔、交互限速、移动碰撞检测默认关；
+  网易客户端支持默认开。
+- 默认值改无政府向：允许飞行、出生点保护 0、客户端权威移动、
+  服务端方块破坏/背包验证默认关。
+- Lite 启动器对本地 lib 的完整性复查默认关
+  （`nukkit.libs.verify` 默认 false）；新下载依赖的哈希校验保留，
+  防下到损坏文件起不来。完整版 jar 不走启动器。
+- 顺带修了远距离/未加载区块下射箭、弩、三叉戟与实体生成可能空指针的问题。
+- 对应上游测试已按无政府预期更新，验证被删反作弊的三个测试类已停用并注明原因。
+
+## 还保留的（防崩服/管理，不是反作弊）
+
+- NaN/Infinity 坐标包拒绝、数据包洪泛限流、看门狗、自动保存、区块发送限额。
+- 背包/合成事务完整性（防畸形包刷坏背包）、OP/命令方块等管理权限、
+  封禁/白名单逻辑（示例配置里白名单关）。
+- 原版机制没动：摔落伤害、饥饿、耐久、攻击冷却等照常。
+
+## 怎么用
+
+1. 装 Java 21 或更高版本。
+2. 下载 Release 里的完整版 jar（或自己编译：`mvn package -DskipTests`），
+   把 `anarchy/` 里的 `server.properties.example`、`nukkit-mot.yml.example`
+   改名为 `server.properties`、`nukkit-mot.yml` 与 jar 放同一文件夹。
+3. 防火墙/安全组放行 **19132 UDP 和 TCP**（新版客户端走 NetherNet，需要 TCP）。
+4. 运行 `anarchy/start.sh`（Linux）或 `anarchy/start.bat`（Windows），
+   停服用控制台 `stop`。细节和风险说明见 [anarchy/README.md](anarchy/README.md)。
+
+注意：示例配置 `xbox-auth=off` 是为了老版本/网易/离线客户端都能进，
+代价是任何人可用任意名字进服（包括冒充服主）。不要给任何人 OP，
+管理只用控制台；介意的话改回 `xbox-auth=on`。
+
+---
+
 <p align="center"><a href="https://www.nukkit-mot.com/"><img src="/.github/images/banner.png" alt="Nukkit-MOT"/></a></p>
 <h3 align="center">Nukkit-MOT</h3>
 <p align="center">

@@ -15,6 +15,7 @@ import cn.nukkit.plugin.PluginManager;
 import cn.nukkit.potion.Effect;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -31,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>
  * Checks fall speed and the path from movement packets to flight corrections and kicks.
  */
+@Disabled("anarchy build: flight/fall anti-cheat removed")
 class PlayerFallCheckTest {
 
     private static final float GRAVITY = 0.08f;

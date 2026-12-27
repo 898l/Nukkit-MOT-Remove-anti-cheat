@@ -34,10 +34,7 @@ public class RequestAbilityProcessor_v527 extends DataPacketProcessor<RequestAbi
             return;
         }
 
-        if (pk.boolValue && !player.getServer().getAllowFlight() && !player.getAllowFlight()) {
-            player.setNeedSendAdventureSettings(true);
-            return;
-        }
+        // Anarchy build: flight ability requests are always accepted.
 
         PlayerToggleFlightEvent playerToggleFlightEvent = new PlayerToggleFlightEvent(player, pk.isBoolValue());
         if (player.isSpectator()) {

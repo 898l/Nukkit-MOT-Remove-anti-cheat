@@ -184,6 +184,7 @@ public class ItemCrossbow extends ItemBow {
     }
 
     public boolean launchArrow(Player player) {
+        if (player.chunk == null) return false; // anarchy: far teleport into unloaded chunk must not crash
         Vector3 pos = player.getEyePosition();
         Item chargedItem = getChargedItem();
 

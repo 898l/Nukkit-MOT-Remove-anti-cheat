@@ -60,6 +60,7 @@ public class ItemTrident extends ItemTool {
 
     @Override
     public boolean onRelease(Player player, int ticksUsed) {
+        if (player.chunk == null) return true; // anarchy: unloaded chunk guard
         if (this.getDamage() >= this.getMaxDurability() - 1 || this.hasEnchantment(Enchantment.ID_TRIDENT_RIPTIDE)) {
             return true;
         }

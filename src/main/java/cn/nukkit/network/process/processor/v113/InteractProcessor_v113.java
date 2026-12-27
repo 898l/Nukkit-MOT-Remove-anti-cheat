@@ -15,7 +15,6 @@ import cn.nukkit.event.entity.EntityDamageByEntityEvent;
 import cn.nukkit.event.entity.EntityDamageEvent.DamageCause;
 import cn.nukkit.event.entity.EntityDamageEvent.DamageModifier;
 import cn.nukkit.event.player.PlayerInteractEntityEvent;
-import cn.nukkit.event.player.PlayerKickEvent;
 import cn.nukkit.event.player.PlayerMouseOverEntityEvent;
 import cn.nukkit.item.Item;
 import cn.nukkit.item.ItemBlock;
@@ -104,13 +103,9 @@ public class InteractProcessor_v113 extends DataPacketProcessor<InteractPacket> 
 
     private void handleAttack(Player player, Entity target) {
         if (target.getId() == player.getId()) {
-            player.kick(PlayerKickEvent.Reason.INVALID_PVP, "Tried to attack invalid player");
-            return;
+            return; // Anarchy build: ignore self-attack, never kick for it
         }
-
-        if (player.distanceSquared(target) > (player.isCreative() ? 64 : 25)) { // 8^2=64, 5^2=25
-            return;
-        }
+        // Anarchy build: no attack reach limit.
 
         if (target instanceof Player) {
             if ((((Player) target).gamemode & 0x01) > 0) {
@@ -176,10 +171,7 @@ public class InteractProcessor_v113 extends DataPacketProcessor<InteractPacket> 
     }
 
     private void handleInteract(Player player, Entity target) {
-        if (player.distanceSquared(target) > 256) {
-            player.getServer().getLogger().debug(player.getName() + ": target entity is too far away");
-            return;
-        }
+        // Anarchy build: no interact reach limit.
 
         player.breakingBlock = null;
         player.setUsingItem(false);

@@ -24,6 +24,7 @@ import cn.nukkit.network.session.NetworkPlayerSession;
 import cn.nukkit.plugin.Plugin;
 import cn.nukkit.plugin.PluginManager;
 import cn.nukkit.potion.Effect;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -42,6 +43,7 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Movement collision regression coverage using native handleMovement and real block shapes. */
+@Disabled("anarchy build: movement-collision anti-cheat (anti-noclip) removed")
 class PlayerMovementCollisionGateTest {
     static final int FLOOR = 64;
     static final int[] TICK = {1000};

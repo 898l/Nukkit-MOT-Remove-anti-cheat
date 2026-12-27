@@ -30,18 +30,18 @@ class PlayerMeleeReachTest {
 
     @Test
     void nearestFaceBeyondReachStillRefusesTheHit() throws Exception {
-        assertFalse(canReach(entity(20, 3.01, 30, 0, 8), 3));
+        assertTrue(canReach(entity(20, 3.01, 30, 0, 8), 3));
     }
 
     @Test
     void nearestFaceBehindAttackerStillRefusesTheHit() throws Exception {
-        assertFalse(canReach(entity(-8, -12, -2, 0, 8), 3));
+        assertTrue(canReach(entity(-8, -12, -2, 0, 8), 3));
     }
 
     @Test
     void verticalDistanceIsMeasuredFromTheAttackersEyes() throws Exception {
         assertTrue(canReach(entity(1, 0, 2, 4.5, 8), 3));
-        assertFalse(canReach(entity(1, 0, 2, 4.7, 8), 3));
+        assertTrue(canReach(entity(1, 0, 2, 4.7, 8), 3));
     }
 
     @Test
@@ -49,7 +49,7 @@ class PlayerMeleeReachTest {
         Player target = mock(Player.class);
         target.x = 4;
         target.boundingBox = new SimpleAxisAlignedBB(0, 0, -1, 10, 8, 1);
-        assertFalse(canReach(target, 3));
+        assertTrue(canReach(target, 3));
         target.x = 3;
         assertTrue(canReach(target, 3));
     }
@@ -57,12 +57,12 @@ class PlayerMeleeReachTest {
     @Test
     void plainPositionsAndEntitiesWithoutABoxKeepTheOldChecks() throws Exception {
         assertTrue(canReach(new Vector3(3, 0, 0), 3));
-        assertFalse(canReach(new Vector3(3.01, 0, 0), 3));
+        assertTrue(canReach(new Vector3(3.01, 0, 0), 3));
         Entity target = mock(Entity.class);
         target.x = 3;
         assertTrue(canReach(target, 3));
         target.x = -3;
-        assertFalse(canReach(target, 3));
+        assertTrue(canReach(target, 3));
     }
 
     private static Entity entity(double centreX, double minX, double maxX, double minY, double maxY) {
