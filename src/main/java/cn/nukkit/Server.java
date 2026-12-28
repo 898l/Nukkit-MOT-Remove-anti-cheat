@@ -4204,7 +4204,7 @@ public class Server {
         this.pvpEnabled = this.getPropertyBoolean("pvp", true);
         this.spawnAnimals = this.getPropertyBoolean("spawn-animals", true);
         this.spawnMonsters = this.getPropertyBoolean("spawn-mobs", true);
-        this.flyChecks = this.getPropertyBoolean("allow-flight", true); // Anarchy build default
+        this.flyChecks = this.getPropertyBoolean("allow-flight", false);
         this.spawnRadius = this.getPropertyInt("spawn-protection", 0); // Anarchy build default
         this.xboxAuth = this.getPropertyBoolean("xbox-auth", true);
         this.keepExistingSessionOnDuplicateLogin = this.getPropertyBoolean("keep-existing-session-on-duplicate-login", false);

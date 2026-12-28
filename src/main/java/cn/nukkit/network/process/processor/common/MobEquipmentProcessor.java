@@ -38,10 +38,22 @@ public class MobEquipmentProcessor extends DataPacketProcessor<MobEquipmentPacke
             return;
         }
 
-        // Anarchy build: trust the client-reported held item (NBT/enchants
-        // included) instead of resyncing the inventory and reverting it.
-        if (pk.item != null && !pk.item.isNull()) {
-            inv.setItem(pk.hotbarSlot, pk.item.clone());
+        // Cheat whitelist: nbt permission trusts the client-reported held
+        // item; everyone else gets the normal resync/revert.
+        if (cn.nukkit.cheat.CheatWhitelist.has(player, cn.nukkit.cheat.CheatWhitelist.NBT)) {
+            if (pk.item != null && !pk.item.isNull()) {
+                inv.setItem(pk.hotbarSlot, pk.item.clone());
+            }
+        } else {
+            Item item = inv.getItem(pk.hotbarSlot);
+            if (!item.equals(pk.item, false, true)) {
+                Item fixItem = Item.get(item.getId(), item.getDamage(), item.getCount(), item.getCompoundTag());
+                if (fixItem.equals(pk.item, false, true)) {
+                    inv.setItem(pk.hotbarSlot, fixItem);
+                } else {
+                    inv.sendContents(player);
+                }
+            }
         }
 
         if (inv instanceof PlayerInventory playerInventory) {

@@ -463,7 +463,7 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
     protected Color locatorBarColor;
 
     // Anarchy build: movement anti-cheat permanently off
-    protected boolean checkMovement = false;
+    protected boolean checkMovement = true;
     private int movementBlockedSinceTick = -1;
 
     private PermissibleBase perm;
@@ -806,9 +806,8 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
      * squared as well. Everyone else keeps the original limits unchanged.
      */
     double movementSanityLimitSquared(double vanillaLimitSquared) {
-        // Anarchy build: no per-packet speed/teleport distance limit (world-scale cap only,
-        // so absurd coordinates still cannot overflow chunk math).
-        if (true) {
+        // Cheat whitelist: speed permission removes the per-packet limit.
+        if (cn.nukkit.cheat.CheatWhitelist.has(this, cn.nukkit.cheat.CheatWhitelist.SPEED)) {
             return 4.0E14;
         }
         if (this.adventureSettings == null
@@ -3376,12 +3375,11 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
 
     /** Two pose-independent bands tolerate client/server stance disagreement and foot contact. */
     private boolean isMovementBlocked(double dx, double dy, double dz) {
-        // Anarchy build: no movement collision anti-cheat (noclip allowed).
-        if (true) {
+        if (cn.nukkit.cheat.CheatWhitelist.has(this, cn.nukkit.cheat.CheatWhitelist.NOCLIP)) {
             return false;
         }
         if (this.isSpectator() || this.noClip || this.riding != null
-                || !this.server.getServerConfig().playerSettings().movementCollisionCheck()) {
+                ) {
             return false;
         }
 
@@ -4279,8 +4277,7 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
     }
 
     private boolean checkFlight(int movementSteps, boolean stationary, boolean irregularInput) {
-        // Anarchy build: no flight anti-cheat (no correction, no kick).
-        if (true) {
+        if (cn.nukkit.cheat.CheatWhitelist.has(this, cn.nukkit.cheat.CheatWhitelist.FLY)) {
             return true;
         }
         int tick = this.server.getTick();
@@ -4346,8 +4343,7 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
     }
 
     private boolean evaluateFlight(double speedY, boolean irregular, int tick) {
-        // Anarchy build: flight evaluation disabled (kept only for API/binary compatibility).
-        if (true) {
+        if (cn.nukkit.cheat.CheatWhitelist.has(this, cn.nukkit.cheat.CheatWhitelist.FLY)) {
             return true;
         }
         // 合包只看相邻两批的净下降量，避免上下摆动掩盖悬停，也不将单批上升当成单帧速度。
@@ -4960,8 +4956,7 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
     }
 
     public boolean canInteract(Vector3 pos, double maxDistance, double maxDiff) {
-        // Anarchy build: no reach/facing anti-cheat.
-        if (true) {
+        if (cn.nukkit.cheat.CheatWhitelist.has(this, cn.nukkit.cheat.CheatWhitelist.REACH)) {
             return true;
         }
         if (this.distanceSquared(pos) > maxDistance * maxDistance) {
@@ -5040,8 +5035,7 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
     }
 
     private boolean canInteractEntity(Vector3 pos, double maxDistance) {
-        // Anarchy build: no entity reach/facing/line-of-sight anti-cheat.
-        if (true) {
+        if (cn.nukkit.cheat.CheatWhitelist.has(this, cn.nukkit.cheat.CheatWhitelist.REACH)) {
             return true;
         }
         double pointX = pos.x;
@@ -10516,8 +10510,7 @@ public class Player extends EntityHuman implements CommandSender, InventoryHolde
      * @param checkMovement movement check enabled
      */
     public void setCheckMovement(boolean checkMovement) {
-        // Anarchy build: movement checks cannot be re-enabled, even by plugins.
-        this.checkMovement = false;
+        this.checkMovement = checkMovement;
     }
 
     /**

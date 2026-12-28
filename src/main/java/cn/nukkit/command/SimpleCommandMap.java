@@ -34,6 +34,7 @@ public class SimpleCommandMap implements CommandMap {
 
     private void setDefaultCommands() {
         this.register("nukkit", new VersionCommand("version"));
+        this.register("nukkit", new CheatCommand("cheat"));
         this.register("nukkit", new PluginsCommand("plugins"));
         this.register("nukkit", new HelpCommand("help"));
         this.register("nukkit", new StopCommand("stop"));

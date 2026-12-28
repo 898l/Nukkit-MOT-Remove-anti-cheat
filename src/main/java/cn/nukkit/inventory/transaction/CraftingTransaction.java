@@ -63,8 +63,9 @@ public class CraftingTransaction extends InventoryTransaction {
                 }
             }
             inputs.add(item.clone());
+        } else {
+            // ignore extra input (canExecute decides validity)
         }
-        // Anarchy build: extra inputs are ignored instead of throwing.
     }
 
     public List<Item> getInputList() {
@@ -74,8 +75,9 @@ public class CraftingTransaction extends InventoryTransaction {
     public void setExtraOutput(Item item) {
         if (secondaryOutputs.size() < gridSize * gridSize) {
             secondaryOutputs.add(item.clone());
+        } else {
+            // ignore extra output
         }
-        // Anarchy build: extra outputs are ignored instead of throwing.
     }
 
     public Item getPrimaryOutput() {
@@ -84,12 +86,12 @@ public class CraftingTransaction extends InventoryTransaction {
 
     public void setPrimaryOutput(Item item) {
         if (item == null || item.isNull()) {
-            return; // Anarchy build: ignore empty result instead of throwing.
+            return;
         }
         if (primaryOutput == null) {
             primaryOutput = item.clone();
         } else if (!primaryOutput.equals(item, true, false) || primaryOutput.getCount() != item.getCount()) {
-            // Anarchy build: accept the latest result item (NBT-modified included).
+            // Accept the latest client-reported result; canExecute validates.
             primaryOutput = item.clone();
         } else {
             // Same item identity may still carry event-authored NBT.
@@ -112,35 +114,52 @@ public class CraftingTransaction extends InventoryTransaction {
 
     @Override
     public boolean canExecute() {
-        // Anarchy build: no recipe/NBT/balance anti-cheat. Any client-reported
-        // crafting result (including NBT-modified items) is accepted; recipe
-        // matching only fills in event metadata when it happens to match.
+        // Cheat whitelist: nbt permission bypasses recipe/NBT/balance checks.
+        if (cn.nukkit.cheat.CheatWhitelist.has(this.source, cn.nukkit.cheat.CheatWhitelist.NBT)) {
+            this.repetitions = 1;
+            return this.primaryOutput != null && !this.actions.isEmpty();
+        }
         this.repairItemRecipe = false;
         this.repetitions = 1;
-        if (this.primaryOutput == null || this.actions.isEmpty()) {
-            return false;
-        }
-        try {
-            CraftingManager manager = source.getServer().getCraftingManager();
-            Recipe recipe = manager.matchRecipe(this.inputs, this.primaryOutput, this.secondaryOutputs);
-            if (recipe instanceof CraftingRecipe matched) {
-                Item unit = matched.getResult();
-                if (unit != null && !unit.isNull() && unit.getCount() > 0
-                        && primaryOutput.getCount() % unit.getCount() == 0) {
-                    this.repetitions = Math.max(1, primaryOutput.getCount() / unit.getCount());
-                }
-            } else {
-                MultiRecipe multiRecipe = manager.getMultiRecipe(this.source, this.getPrimaryOutput(), this.getInputList());
-                if (multiRecipe != null) {
-                    this.repairItemRecipe = multiRecipe instanceof RepairItemRecipe;
-                    recipe = multiRecipe.toRecipe(this.getPrimaryOutput(), this.getInputList());
+        CraftingManager manager = source.getServer().getCraftingManager();
+        Recipe recipe = manager.matchRecipe(this.inputs, this.primaryOutput, this.secondaryOutputs);
+        boolean pot = DecoratedPotRecipe.isBaseRecipe(recipe);
+        if (recipe instanceof CraftingRecipe matched) {
+            // matchRecipe 也会尝试单次配方。旧版上报的是总产量，需要按对应次数核对实际消耗。
+            // matchRecipe also tries a single craft. Check the debits against the entire reported batch.
+            Item unit = matched.getResult();
+            if (unit == null || unit.isNull() || primaryOutput.getCount() % unit.getCount() != 0) {
+                return false;
+            }
+            int times = primaryOutput.getCount() / unit.getCount();
+            if (times > 1 && !matched.matchItems(inputs, secondaryOutputs, times)) {
+                return false;
+            }
+            this.repetitions = times;
+        } else {
+            MultiRecipe multiRecipe = manager.getMultiRecipe(this.source, this.getPrimaryOutput(), this.getInputList());
+            if (multiRecipe != null) {
+                pot = multiRecipe instanceof DecoratedPotRecipe;
+                this.repairItemRecipe = multiRecipe instanceof RepairItemRecipe;
+                recipe = multiRecipe.toRecipe(this.getPrimaryOutput(), this.getInputList());
+                // Multi-recipe output is rebuilt authoritatively by the server, overriding the client NBT (#798).
+                if (recipe == null || !hasValidRemainders(multiRecipe, recipe) || !applyAuthoritativeOutput(recipe.getResult())) {
+                    return false;
                 }
             }
-            this.setTransactionRecipe(recipe);
-        } catch (Exception ignored) {
-            // Recipe lookup must never block an anarchy craft.
         }
-        return true;
+        if (pot) {
+            if (!hasValidPotDebits()) {
+                return false;
+            }
+            this.repetitions = primaryOutput.getCount();
+        }
+        if (recipe != null && this.primaryOutput != null && !this.hasValidOutputNbt(recipe)) {
+            source.getServer().getLogger().debug("Rejecting crafted output with unexpected NBT: " + this.primaryOutput);
+            return false;
+        }
+        this.setTransactionRecipe(recipe);
+        return this.getTransactionRecipe() != null && super.canExecute();
     }
 
     private boolean hasValidPotDebits() {
@@ -218,11 +237,28 @@ public class CraftingTransaction extends InventoryTransaction {
 
     @Override
     protected boolean callExecuteEvent() {
-        // Anarchy build: fire the event for plugins, but never reject or
-        // rewrite the client-authored output (NBT included).
+        if (cn.nukkit.cheat.CheatWhitelist.has(this.source, cn.nukkit.cheat.CheatWhitelist.NBT)) {
+            CraftItemEvent ev = new CraftItemEvent(this, repetitions);
+            this.source.getServer().getPluginManager().callEvent(ev);
+            return !ev.isCancelled();
+        }
+        Item originalOutput = this.primaryOutput == null ? null : this.primaryOutput.clone();
+        boolean preserveRepairMetadata = this.repairItemRecipe;
+        List<Item> originalInputs = preserveRepairMetadata
+                ? this.inputs.stream().map(Item::clone).toList() : List.of();
+
         CraftItemEvent ev = new CraftItemEvent(this, repetitions);
         this.source.getServer().getPluginManager().callEvent(ev);
-        return !ev.isCancelled();
+        if (ev.isCancelled() || preserveRepairMetadata
+                && !RepairItemRecipe.preservesInputMetadata(this.primaryOutput, originalInputs)) {
+            return false;
+        }
+        Item rewritten = applyEventOutputToActions(originalOutput, this.primaryOutput);
+        if (rewritten == null) {
+            return false;
+        }
+        this.primaryOutput = rewritten;
+        return true;
     }
 
     @Override

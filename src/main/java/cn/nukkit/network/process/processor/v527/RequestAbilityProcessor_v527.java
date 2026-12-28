@@ -37,7 +37,9 @@ public class RequestAbilityProcessor_v527 extends DataPacketProcessor<RequestAbi
         // Anarchy build: flight ability requests are always accepted.
 
         PlayerToggleFlightEvent playerToggleFlightEvent = new PlayerToggleFlightEvent(player, pk.isBoolValue());
-        if (player.isSpectator()) {
+        if (player.isSpectator() || (playerToggleFlightEvent.isFlying()
+                && !player.getAllowFlight()
+                && !cn.nukkit.cheat.CheatWhitelist.has(player, cn.nukkit.cheat.CheatWhitelist.FLY))) {
             playerToggleFlightEvent.setCancelled();
         }
         player.getServer().getPluginManager().callEvent(playerToggleFlightEvent);

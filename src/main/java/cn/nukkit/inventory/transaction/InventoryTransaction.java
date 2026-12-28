@@ -337,8 +337,11 @@ public class InventoryTransaction {
     }
 
     public boolean canExecute() {
-        // Anarchy build: no item-balance / slot-source anti-cheat checks.
-        return !this.actions.isEmpty();
+        // Cheat whitelist: nbt permission bypasses item-balance checks.
+        if (cn.nukkit.cheat.CheatWhitelist.has(this.source, cn.nukkit.cheat.CheatWhitelist.NBT)) {
+            return !this.actions.isEmpty();
+        }
+        return matchItems(false, false) && !this.invalid && !this.actions.isEmpty();
     }
 
     protected boolean callExecuteEvent() {

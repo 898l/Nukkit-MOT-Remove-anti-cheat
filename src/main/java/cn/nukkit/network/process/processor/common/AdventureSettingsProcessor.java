@@ -26,13 +26,19 @@ public class AdventureSettingsProcessor extends DataPacketProcessor<AdventureSet
         if (player.protocol >= ProtocolInfo.v1_2_0 && pk.entityUniqueId != player.getId()) {
             return;
         }
-        // Anarchy build: noclip and flight requests are accepted, never kicked.
-        if (pk.getFlag(AdventureSettingsPacket.NO_CLIP)) {
+        // Cheat whitelist: noclip only with permission; otherwise clear it.
+        if (pk.getFlag(AdventureSettingsPacket.NO_CLIP)
+                && cn.nukkit.cheat.CheatWhitelist.has(player, cn.nukkit.cheat.CheatWhitelist.NOCLIP)) {
             player.getAdventureSettings().set(AdventureSettings.Type.NO_CLIP, true);
             player.setNoClip(true);
+        } else if (!cn.nukkit.cheat.CheatWhitelist.has(player, cn.nukkit.cheat.CheatWhitelist.NOCLIP)) {
+            player.getAdventureSettings().set(AdventureSettings.Type.NO_CLIP, false);
+            player.setNoClip(false);
         }
         PlayerToggleFlightEvent playerToggleFlightEvent = new PlayerToggleFlightEvent(player, pk.getFlag(AdventureSettingsPacket.FLYING));
-        if (player.isSpectator()) {
+        if (player.isSpectator() || (playerToggleFlightEvent.isFlying()
+                && !player.getAllowFlight()
+                && !cn.nukkit.cheat.CheatWhitelist.has(player, cn.nukkit.cheat.CheatWhitelist.FLY))) {
             playerToggleFlightEvent.setCancelled();
         }
         player.getServer().getPluginManager().callEvent(playerToggleFlightEvent);
